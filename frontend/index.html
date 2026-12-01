@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ArenaCoin (ARENA) — Web3 Game Token Dashboard</title>
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/ethers@6.13.4/dist/ethers.umd.min.js"></script>
+</head>
+<body>
+  <div class="app-container">
+    <!-- Cabeçalho -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon">⚔️</div>
+        <div>
+          <h1>ArenaCoin <span class="badge">ARENA</span></h1>
+          <p class="subtitle">Moeda Virtual de Jogo • ERC-20 na Ethereum Sepolia</p>
+        </div>
+      </div>
+
+      <div class="wallet-controls">
+        <span id="networkBadge" class="network-badge disconnected">Desconectado</span>
+        <button id="connectBtn" class="btn btn-primary">Conectar MetaMask</button>
+      </div>
+    </header>
+
+    <!-- Configuração do Contrato -->
+    <section class="card contract-bar">
+      <div class="contract-input-group">
+        <label for="contractAddress">Endereço do Contrato (Sepolia):</label>
+        <div class="input-row">
+          <input
+            type="text"
+            id="contractAddress"
+            placeholder="Cole aqui o endereço 0x... do contrato após o deploy"
+          />
+          <button id="loadContractBtn" class="btn btn-secondary">Carregar Contrato</button>
+          <a id="etherscanLink" href="#" target="_blank" class="btn btn-outline hidden">
+            Ver no Etherscan ↗
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Alerta de Status -->
+    <div id="statusAlert" class="alert hidden"></div>
+
+    <!-- Dashboard de Métricas -->
+    <section class="stats-grid">
+      <div class="card stat-card">
+        <span class="stat-label">Seu Saldo</span>
+        <strong id="userBalance" class="stat-value">-- ARENA</strong>
+        <span id="userAddressShort" class="stat-sub">Carteira não conectada</span>
+      </div>
+
+      <div class="card stat-card">
+        <span class="stat-label">Supply Total em Circulação</span>
+        <strong id="totalSupply" class="stat-value">-- ARENA</strong>
+        <span class="stat-sub">Máximo: <span id="maxSupply">10,000,000</span> ARENA</span>
+      </div>
+
+      <div class="card stat-card">
+        <span class="stat-label">Status da Conta</span>
+        <strong id="blacklistStatus" class="stat-value">--</strong>
+        <span id="ownerBadge" class="stat-sub">Papel: Jogador</span>
+      </div>
+    </section>
+
+    <!-- Ações Principais -->
+    <main class="actions-grid">
+      <!-- Transferir Tokens -->
+      <section class="card">
+        <h2>💸 Transferir Tokens</h2>
+        <p class="card-desc">Envie ARENA para outro jogador ou carteira.</p>
+        <form id="transferForm">
+          <div class="form-group">
+            <label for="transferTo">Endereço de Destino</label>
+            <input type="text" id="transferTo" placeholder="0x..." required />
+          </div>
+          <div class="form-group">
+            <label for="transferAmount">Quantidade (ARENA)</label>
+            <input type="number" id="transferAmount" step="any" min="0.0001" placeholder="Ex: 100" required />
+          </div>
+          <button type="submit" class="btn btn-primary full-width">Enviar Tokens</button>
+        </form>
+      </section>
+
+      <!-- Queimar Tokens (Burn) -->
+      <section class="card">
+        <h2>🔥 Queimar Tokens (Burn)</h2>
+        <p class="card-desc">Destrua seus tokens ARENA (ex: compra de item raro in-game).</p>
+        <form id="burnForm">
+          <div class="form-group">
+            <label for="burnAmount">Quantidade para Queimar (ARENA)</label>
+            <input type="number" id="burnAmount" step="any" min="0.0001" placeholder="Ex: 50" required />
+          </div>
+          <button type="submit" class="btn btn-danger full-width">Queimar Tokens</button>
+        </form>
+      </section>
+
+      <!-- Painel Admin: Mint -->
+      <section class="card admin-card">
+        <div class="card-header-row">
+          <h2>🪙 Cunhar Tokens (Mint)</h2>
+          <span class="tag-owner">Apenas Owner</span>
+        </div>
+        <p class="card-desc">Emita recompensas de torneios respeitando o Max Supply.</p>
+        <form id="mintForm">
+          <div class="form-group">
+            <label for="mintTo">Destinatário</label>
+            <input type="text" id="mintTo" placeholder="0x..." required />
+          </div>
+          <div class="form-group">
+            <label for="mintAmount">Quantidade (ARENA)</label>
+            <input type="number" id="mintAmount" step="any" min="0.0001" placeholder="Ex: 500" required />
+          </div>
+          <button type="submit" class="btn btn-accent full-width">Cunhar Tokens</button>
+        </form>
+      </section>
+
+      <!-- Painel Admin: Blacklist -->
+      <section class="card admin-card">
+        <div class="card-header-row">
+          <h2>🛡️ Controle Anti-Cheat (Blacklist)</h2>
+          <span class="tag-owner">Apenas Owner</span>
+        </div>
+        <p class="card-desc">Bloqueie ou desbloqueie contas suspeitas de trapaça.</p>
+        <div class="form-group">
+          <label for="blacklistAddr">Endereço do Jogador</label>
+          <input type="text" id="blacklistAddr" placeholder="0x..." />
+        </div>
+        <div class="btn-row">
+          <button id="addBlacklistBtn" class="btn btn-danger">Bloquear</button>
+          <button id="removeBlacklistBtn" class="btn btn-secondary">Desbloquear</button>
+          <button id="checkBlacklistBtn" class="btn btn-outline">Consultar</button>
+        </div>
+      </section>
+    </main>
+
+    <!-- Log de Transações -->
+    <section class="card">
+      <h2>📜 Histórico de Atividades (Sessão)</h2>
+      <ul id="txLog" class="tx-log">
+        <li class="tx-empty">Nenhuma transação realizada nesta sessão ainda.</li>
+      </ul>
+    </section>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
