@@ -1,6 +1,6 @@
 # ArenaCoin (ARENA) — Token ERC-20 para Jogos
 
-Projeto desenvolvido para a **Prova Prática 2** da disciplina *Blockchain, Smart Contracts e Web3*.
+Projeto desenvolvido para a **Prova Prática 3** da disciplina *Blockchain, Smart Contracts e Web3*.
 
 ## Visão Geral
 O **ArenaCoin (`ARENA`)** é um token padrão **ERC-20** implantado na rede **Ethereum Sepolia**, projetado como moeda virtual de jogo (*Token Game*) para recompensas de torneios, compra de itens in-game e controle anti-cheat.
